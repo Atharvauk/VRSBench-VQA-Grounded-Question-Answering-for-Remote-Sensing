@@ -239,10 +239,35 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
+
+/* site menu, shared look with the other project pages on atharvauk.github.io */
+html { scroll-padding-top: 72px; }
+.sitebar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--line); }
+.sitebar .wrap { display: flex; align-items: center; gap: 8px 20px; min-height: 58px; }
+.sitebar a { text-decoration: none; }
+.sitebar-home { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+.sitebar-home:hover { color: var(--accent-ink); }
+.sitebar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sitebar-links { display: flex; gap: 4px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.sitebar-links a { font-family: var(--mono); font-size: 0.82rem; padding: 6px 11px; border-radius: 999px; color: var(--muted); white-space: nowrap; }
+.sitebar-links a:hover { color: var(--fg); background: var(--surface-2); }
+.sitebar-links a[aria-current] { color: var(--accent-ink); background: var(--accent-soft); font-weight: 600; }
+.sitebar-theme { flex: none; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.sitebar-theme svg { width: 18px; height: 18px; }
+@media (max-width: 640px) { .sitebar-name { display: none; } }
+@media (max-width: 420px) { .sitebar .wrap { gap: 8px; } .sitebar-links { gap: 0; } .sitebar-links a { font-size: 0.75rem; padding: 6px 8px; } }
 </style>
+<script>
+/* use the colour theme already chosen elsewhere on the site, before first paint */
+try { const t = localStorage.getItem('ak-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 </head>
 <body>
-
+<nav class="sitebar" aria-label="Site"><div class="wrap">
+  <a class="sitebar-home" href="/#projects"><span aria-hidden="true">←</span><span class="sitebar-name">Atharva Kalase</span><span class="sitebar-sr">Back to portfolio</span></a>
+  <div class="sitebar-links"><a href="/emergisense/">EmergiSense</a><a href="/solview/">SolView</a><a href="./" aria-current="page">OrbitAsk</a></div>
+  <button class="sitebar-theme" id="siteTheme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"></svg></button>
+</div></nav>
 
 <header class="hero">
   <div class="wrap hero-grid">
@@ -660,6 +685,23 @@ img { max-width: 100%; }
       navigator.clipboard.writeText(text).then(() => { status.textContent = 'Copied to clipboard.'; }, fallback);
     } catch (e) { fallback(); }
   });
+})();
+</script>
+
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById('siteTheme'), dark = matchMedia('(prefers-color-scheme: dark)');
+  const SUN = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>';
+  const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches;
+  const icon = () => { btn.firstElementChild.innerHTML = isDark() ? SUN : MOON; };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('ak-theme', root.dataset.theme); } catch (e) {}
+    icon();
+  });
+  dark.addEventListener('change', icon);
+  icon();
 })();
 </script>
 
